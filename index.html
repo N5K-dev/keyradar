@@ -3881,6 +3881,8 @@
       }
 
       let config = loadInitialConfig();
+      const isEn = () => config.lang === "en";
+      const t = (es, en) => (isEn() ? en : es);
 
       function saveConfig() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch {}
@@ -4224,7 +4226,7 @@
         saveConfig();
         renderOverlay();
         syncControlsFromConfig();
-        if (!silent) showToast(`Tema aplicado: ${th.name}`);
+        if (!silent) showToast(t(`Tema aplicado: ${th.name}`, `Theme applied: ${th.name}`));
       }
 
       // =========================================================================
@@ -6056,7 +6058,7 @@
         const items = [];
         pressedKeys.forEach((c) => items.push(`<span class="mon-tag">${c}</span>`));
         pressedMouse.forEach((b) => items.push(`<span class="mon-tag mouse">${b}</span>`));
-        box.innerHTML = items.length ? items.join("") : `<span class="hint">En reposo...</span>`;
+        box.innerHTML = items.length ? items.join("") : `<span class="hint">${t("En reposo...", "Idle...")}</span>`;
       }
 
       function handleKeyDown(code, locksObj = null) {
@@ -6231,14 +6233,23 @@
         dom.bridgeProtoTag.textContent = protoLabel;
 
         if (connected) {
-          dom.headerStatus.textContent = `Conectado (${protoLabel}) — Captura global activa`;
-          dom.bridgeBannerText.innerHTML = `✅ <b>Conectado (${protoLabel})</b> — Capturando teclado y ratón globalmente.`;
+          dom.headerStatus.textContent = t(`Conectado (${protoLabel}) — Captura global activa`, `Connected (${protoLabel}) — Global capture active`);
+          dom.bridgeBannerText.innerHTML = t(
+            `✅ <b>Conectado (${protoLabel})</b> — Capturando teclado y ratón globalmente.`,
+            `✅ <b>Connected (${protoLabel})</b> — Capturing keyboard & mouse globally.`
+          );
         } else if (demoRunning) {
-          dom.headerStatus.textContent = "Modo Demo Activo (Simulación en vivo)";
-          dom.bridgeBannerText.innerHTML = `🎬 <b>Modo Demo activo</b> — Abre <b>Iniciar-Bridge.bat</b> para captura real en juegos.`;
+          dom.headerStatus.textContent = t("Modo Demo Activo (Simulación en vivo)", "Live Demo Mode Active (Simulation)");
+          dom.bridgeBannerText.innerHTML = t(
+            `🎬 <b>Modo Demo activo</b> — Abre <b>Iniciar-Bridge.bat</b> para captura real en juegos.`,
+            `🎬 <b>Demo Mode active</b> — Run <b>Iniciar-Bridge.bat</b> for real in-game capture.`
+          );
         } else {
-          dom.headerStatus.textContent = "Modo navegador local (inicia Bridge para captura en juegos)";
-          dom.bridgeBannerText.innerHTML = `⚠️ Bridge desconectado — Ejecuta <b>Iniciar-Bridge.bat</b> o activa el WS de <b>OBS Input Overlay</b>.`;
+          dom.headerStatus.textContent = t("Modo navegador local (inicia Bridge para captura en juegos)", "Local browser mode (start Bridge for in-game capture)");
+          dom.bridgeBannerText.innerHTML = t(
+            `⚠️ Bridge desconectado — Ejecuta <b>Iniciar-Bridge.bat</b> o activa el WS de <b>OBS Input Overlay</b>.`,
+            `⚠️ Bridge disconnected — Run <b>Iniciar-Bridge.bat</b> or enable <b>OBS Input Overlay</b> WS.`
+          );
         }
       }
 
@@ -6358,7 +6369,7 @@
           document.getElementById("key-editor-box").style.display = "none";
           document.getElementById("key-editor-empty").style.display = "block";
           const bke = document.getElementById("badge-ke");
-          if (bke) bke.textContent = "Clic en tecla";
+          if (bke) bke.textContent = t("Clic en tecla", "Click a key");
           renderKeyboard();
         }
       }
@@ -6467,9 +6478,9 @@
         const btnQuickDemo = document.getElementById("btn-quick-demo");
         if (!demoRunning) {
           releaseAllInputs();
-          document.getElementById("btn-toggle-demo").textContent = "▶ Demo Animada";
+          document.getElementById("btn-toggle-demo").textContent = t("▶ Demo Animada", "▶ Live Demo");
           if (btnQuickDemo) {
-            btnQuickDemo.textContent = "▶ Demo Animada";
+            btnQuickDemo.textContent = t("▶ Demo Animada", "▶ Live Demo");
             btnQuickDemo.classList.remove("danger");
             btnQuickDemo.classList.add("primary");
           }
@@ -6477,9 +6488,9 @@
           setBridgeUiState(bridgeConnected, detectedProto);
           return;
         }
-        document.getElementById("btn-toggle-demo").textContent = "⏹ Detener Demo";
+        document.getElementById("btn-toggle-demo").textContent = t("⏹ Detener Demo", "⏹ Stop Demo");
         if (btnQuickDemo) {
-          btnQuickDemo.textContent = "⏹ Detener Demo";
+          btnQuickDemo.textContent = t("⏹ Detener Demo", "⏹ Stop Demo");
           btnQuickDemo.classList.remove("primary");
           btnQuickDemo.classList.add("danger");
         }
@@ -6612,26 +6623,74 @@
       };
 
       const BASE_LABELS = {
-        aluminum: "Aluminio", matte: "Placa Mate", glass: "Cristal", pixel_box: "Pixel Box",
-        neon_frame: "Neón", deskmat: "Deskmat", wood: "Madera", glow_plate: "Halo", none: "Sin fondo"
+        es: { aluminum: "Aluminio", matte: "Placa Mate", glass: "Cristal", pixel_box: "Pixel Box", neon_frame: "Neón", deskmat: "Deskmat", wood: "Madera", glow_plate: "Halo", none: "Sin fondo" },
+        en: { aluminum: "Aluminum", matte: "Matte Plate", glass: "Glass", pixel_box: "Pixel Box", neon_frame: "Neon", deskmat: "Deskmat", wood: "Wood", glow_plate: "Glow Plate", none: "No base" }
       };
       const SHAPE_LABELS = {
-        auto: "Auto", circle: "Redondas", square: "Cuadradas", pill: "Cápsula", octa: "Octagonal", outline: "Contorno"
+        es: { auto: "Auto", circle: "Redondas", square: "Cuadradas", pill: "Cápsula", octa: "Octagonal", outline: "Contorno" },
+        en: { auto: "Auto", circle: "Round", square: "Square", pill: "Pill", octa: "Octagon", outline: "Outline" }
       };
       const MOUSE_BODY_LABELS = {
-        circular_disc: "Disco Circular", gaming_ergo: "Gaming Pro", symmetrical: "Ultralight",
-        retro_ball: "Retro 90s", compact_pill: "Clásico Pill", tactical_split: "Táctico"
+        es: { circular_disc: "Disco Circular", gaming_ergo: "Gaming Pro", symmetrical: "Ultralight", retro_ball: "Retro 90s", compact_pill: "Clásico Pill", tactical_split: "Táctico" },
+        en: { circular_disc: "Circular Disc", gaming_ergo: "Gaming Pro", symmetrical: "Ultralight", retro_ball: "Retro 90s", compact_pill: "Classic Pill", tactical_split: "Tactical" }
       };
       const DISC_SKIN_LABELS = {
-        ink_ribbon: "Ink Ribbon", minimal_ring: "Minimal", vinyl_record: "Vinilo",
-        pixel_radar: "Pixel 8-Bit", cyber_hud: "Cyber HUD", radar_scope: "Radar CRT",
-        tactical_reticle: "Retícula", neon_ring: "Aro Neón", gold_medallion: "Dorado",
-        glass_orb: "Cristal", kawaii_badge: "Kawaii", custom_image: "Imagen PNG"
+        es: { ink_ribbon: "Ink Ribbon", minimal_ring: "Minimal", vinyl_record: "Vinilo", pixel_radar: "Pixel 8-Bit", cyber_hud: "Cyber HUD", radar_scope: "Radar CRT", tactical_reticle: "Retícula", neon_ring: "Aro Neón", gold_medallion: "Dorado", glass_orb: "Cristal", kawaii_badge: "Kawaii", custom_image: "Imagen PNG" },
+        en: { ink_ribbon: "Ink Ribbon", minimal_ring: "Minimal", vinyl_record: "Vinyl", pixel_radar: "Pixel 8-Bit", cyber_hud: "Cyber HUD", radar_scope: "CRT Radar", tactical_reticle: "Reticle", neon_ring: "Neon Ring", gold_medallion: "Gold", glass_orb: "Glass Orb", kawaii_badge: "Kawaii", custom_image: "Custom PNG" }
       };
       const MOVE_MODE_LABELS = {
-        comet_tether: "Trazo Sostenido", comet_ribbon: "Trazo + Estela", dot_pad: "Punto",
-        arrow: "Flecha", trail_radar: "Estela", compass_ring: "Brújula 360°",
-        crosshair_xy: "Mira X/Y", mouse_slide: "Deslizante", combo: "Combo", none: "Off"
+        es: { comet_tether: "Trazo Sostenido", comet_ribbon: "Trazo + Estela", dot_pad: "Punto", arrow: "Flecha", trail_radar: "Estela", compass_ring: "Brújula 360°", crosshair_xy: "Mira X/Y", mouse_slide: "Deslizante", combo: "Combo", none: "Off" },
+        en: { comet_tether: "Sustained Comet", comet_ribbon: "Comet + Trail", dot_pad: "Dot", arrow: "Arrow", trail_radar: "Trail", compass_ring: "360° Compass", crosshair_xy: "X/Y Crosshair", mouse_slide: "Slide", combo: "Combo", none: "Off" }
+      };
+
+      const I18N_ARCH_EN = {
+        typewriter: ["Round Typewriter", "Vintage chrome rings"],
+        clean: ["Clean Pro", "Minimal Esports"],
+        pixel: ["Retro Pixel", "8-Bit / 16-Bit"],
+        mechanical: ["Mechanical 3D", "Sculpted PBT / GMK"],
+        glass: ["Frosted Glass", "Acrylic / Aero"],
+        neon: ["Cyber Neon", "Laser Wireframe"],
+        retro_pc: ["90s Beige PC", "IBM Model M / Win98"],
+        terminal: ["CRT Terminal", "Phosphor / Matrix"],
+        kawaii: ["Kawaii Bubble", "Soft / Pastel"]
+      };
+      const I18N_KB_PRESET_EN = {
+        half_typewriter: ["Half Keyboard", "Reference Style!"],
+        wasd_gaming: ["WASD Gaming", "Input Overlay"],
+        fps_compact: ["FPS Pro", "Val / CS2"],
+        wasd_minimal: ["Minimal WASD", "Ultra clean"],
+        "60_iso_es": ["60% Spanish", "ISO with Ñ"],
+        "60_ansi": ["60% US ANSI", "Compact"],
+        "65_iso_es": ["65% Spanish", "Ñ + Arrows"],
+        "65_ansi": ["65% US ANSI", "+ Arrows"],
+        tkl_iso_es: ["TKL 80% ES", "F1-F12 + Ñ"],
+        tkl_ansi: ["TKL 80% ANSI", "Standard"],
+        full_100: ["Full 100%", "+ Numpad"],
+        moba_lol: ["MOBA / LoL", "QWER + DF"],
+        minecraft: ["Minecraft PvP", "1-9 + WASD"],
+        osu_4k: ["Osu! / Rhythm", "Z X / DFJK"],
+        arrows_fgc: ["FGC / Arrows", "Hitbox KB"],
+        mouse_only: ["Mouse Only", "+ Disc / Radar"]
+      };
+      const I18N_AUDIO_EN = {
+        model_m: ["⌨️ IBM Model M 1984", "Classic Buckling Spring"],
+        cherry_blue: ["🔵 Cherry MX Blue", "Crisp metallic clicky"],
+        holy_panda: ["🐼 Holy Panda Thock", "Deep tactile PBT"],
+        creamy_linear: ["🧈 Creamy Marble", "Creamy linear ASMR"],
+        topre: ["☁️ Topre HHKB Thup", "Electro-capacitive"],
+        typewriter: ["🗞️ Vintage Typewriter", "Hammer + Enter Bell!"],
+        retro_pc_90s: ["💾 90s Beige PC / Win98", "Classic ALPS office"],
+        real_pcm: ["🎧 Real 32kHz PCM Pack", "Real tactile samples"],
+        laptop_scissor: ["💻 Laptop / Mac Scissor", "Low-profile crisp tap"],
+        arcade_sanwa: ["🕹️ Sanwa / Haute42", "Arcade microswitch"],
+        win95_ui: ["🪟 Windows 95 / XP Click", "Classic OS navigation"],
+        bubble_pop: ["🫧 Soft Bubble / Pop", "Melodic organic pop"],
+        retro_8bit: ["👾 8-Bit NES Chiptune", "Retro square wave"],
+        gameboy_dmg: ["🟢 Game Boy DMG Blip", "Classic dual-tone GB"],
+        terminal_tty: ["📟 CRT Terminal / PipBoy", "Retro sci-fi teletype"],
+        synth_lofi: ["🎹 Lo-Fi Marimba", "Relaxing pentatonic"],
+        osu_hitsound: ["🥁 Osu! Hitsound", "Rhythm Hitnormal + Clap"],
+        stealth_soft: ["🔇 Stealth Silent", "Cushioned night tap"]
       };
 
       let activeTabId = "presets";
@@ -6683,6 +6742,7 @@
       }
 
       function buildDynamicGrids() {
+        const en = isEn();
         // 16 Keyboard Presets
         const kbGrid = document.getElementById("kb-preset-grid");
         kbGrid.innerHTML = "";
@@ -6690,7 +6750,9 @@
           const b = document.createElement("button");
           b.className = "style-card-btn";
           b.dataset.kbPreset = p.id;
-          b.innerHTML = `<strong>${p.name}</strong><small>${p.sub}</small>`;
+          const pName = en && I18N_KB_PRESET_EN[p.id] ? I18N_KB_PRESET_EN[p.id][0] : p.name;
+          const pSub = en && I18N_KB_PRESET_EN[p.id] ? I18N_KB_PRESET_EN[p.id][1] : p.sub;
+          b.innerHTML = `<strong>${pName}</strong><small>${pSub}</small>`;
           b.addEventListener("click", () => {
             config.keyboard.preset = p.id;
             if (p.id === "mouse_only") {
@@ -6709,7 +6771,7 @@
             saveConfig();
             renderOverlay();
             syncControlsFromConfig();
-            showToast(`Layout: ${p.name}`);
+            showToast(`Layout: ${pName}`);
           });
           kbGrid.appendChild(b);
         });
@@ -6721,7 +6783,9 @@
           const b = document.createElement("button");
           b.className = "style-card-btn";
           b.dataset.archStyle = s.id;
-          b.innerHTML = `<strong>${s.icon} ${s.name}</strong><small>${s.desc}</small>`;
+          const sName = en && I18N_ARCH_EN[s.id] ? I18N_ARCH_EN[s.id][0] : s.name;
+          const sDesc = en && I18N_ARCH_EN[s.id] ? I18N_ARCH_EN[s.id][1] : s.desc;
+          b.innerHTML = `<strong>${s.icon} ${sName}</strong><small>${sDesc}</small>`;
           b.addEventListener("click", () => {
             config.visual.style = s.id;
             if (s.id === "pixel") { config.keyboard.keyRadius = 0; config.keyboard.fontFamily = "pixel"; }
@@ -6732,7 +6796,7 @@
             saveConfig();
             renderOverlay();
             syncControlsFromConfig();
-            showToast(`Estilo: ${s.name}`);
+            showToast(t(`Estilo: ${sName}`, `Style: ${sName}`));
           });
           stGrid.appendChild(b);
         });
@@ -6750,6 +6814,7 @@
           b.addEventListener("click", () => applyThemePreset(id));
           thGrid.appendChild(b);
         });
+        filterThemesByCat(activeThemeCat);
 
         // 18 Classic Keyboard Audio Packs
         const auGrid = document.getElementById("audio-kb-grid");
@@ -6758,7 +6823,9 @@
           const b = document.createElement("button");
           b.className = "style-card-btn";
           b.dataset.audioEngine = e.id;
-          b.innerHTML = `<strong>${e.name}</strong><small>${e.sub}</small>`;
+          const eName = en && I18N_AUDIO_EN[e.id] ? I18N_AUDIO_EN[e.id][0] : e.name;
+          const eSub = en && I18N_AUDIO_EN[e.id] ? I18N_AUDIO_EN[e.id][1] : e.sub;
+          b.innerHTML = `<strong>${eName}</strong><small>${eSub}</small>`;
           b.addEventListener("click", () => {
             config.audio.kbEngine = e.id;
             config.audio.enabled = true;
@@ -6810,7 +6877,9 @@
           const p = arr[i];
           const row = document.createElement("div");
           row.className = "profile-row";
-          const label = p ? `Perfil ${i + 1}: <b>${p.name}</b>` : `Perfil ${i + 1}: <span class="hint">Vacío (Shift+${i + 1})</span>`;
+          const label = p
+            ? `${t("Perfil", "Profile")} ${i + 1}: <b>${p.name}</b>`
+            : `${t("Perfil", "Profile")} ${i + 1}: <span class="hint">${t("Vacío", "Empty")} (Shift+${i + 1})</span>`;
           row.innerHTML = `
             <div>${label}</div>
             <button class="ui-btn sm primary" data-p-save="${i}">💾</button>
@@ -6826,7 +6895,7 @@
           arr[idx] = { name: `${config.keyboard.preset} · ${thName}`, cfg: JSON.parse(JSON.stringify(config)) };
           saveProfilesStore(arr);
           renderProfilesUi();
-          showToast(`Perfil ${idx + 1} guardado (Shift+${idx + 1})`);
+          showToast(t(`Perfil ${idx + 1} guardado (Shift+${idx + 1})`, `Profile ${idx + 1} saved (Shift+${idx + 1})`));
         }));
         list.querySelectorAll("[data-p-load]").forEach((b) => b.addEventListener("click", () => {
           loadQuickProfile(Number(b.dataset.pLoad));
@@ -6837,7 +6906,7 @@
           arr[idx] = null;
           saveProfilesStore(arr);
           renderProfilesUi();
-          showToast(`Perfil ${idx + 1} borrado`);
+          showToast(t(`Perfil ${idx + 1} borrado`, `Profile ${idx + 1} deleted`));
         }));
       }
 
@@ -6849,7 +6918,7 @@
         renderOverlay();
         syncControlsFromConfig();
         updateAudioBus();
-        showToast(`Perfil ${idx + 1} cargado: ${arr[idx].name}`);
+        showToast(t(`Perfil ${idx + 1} cargado: ${arr[idx].name}`, `Profile ${idx + 1} loaded: ${arr[idx].name}`));
         return true;
       }
 
@@ -6886,7 +6955,7 @@
         setVal("sel-quick-editbg", config.visual.editBg);
         const btnQuickDemo = document.getElementById("btn-quick-demo");
         if (btnQuickDemo) {
-          btnQuickDemo.textContent = demoRunning ? "⏹ Detener Demo" : "▶ Demo Animada";
+          btnQuickDemo.textContent = demoRunning ? t("⏹ Detener Demo", "⏹ Stop Demo") : t("▶ Demo Animada", "▶ Live Demo");
           btnQuickDemo.classList.toggle("danger", demoRunning);
           btnQuickDemo.classList.toggle("primary", !demoRunning);
         }
@@ -7053,18 +7122,21 @@
         setVal("clr-mouse-bg", config.visual.mouseBg);
 
         // Live Accordion Badges
+        const l = isEn() ? "en" : "es";
+        setTxt("val-theme-name", THEMES[config.visual.theme]?.name || t("Personalizado", "Custom"));
         const curStyle = ARCH_STYLES.find((s) => s.id === config.visual.style);
-        setTxt("badge-style", curStyle ? curStyle.name : config.visual.style);
-        setTxt("badge-kb-base", config.keyboard.baseEnabled ? (BASE_LABELS[config.visual.enclosure] || config.visual.enclosure) : "Sin fondo");
+        setTxt("badge-style", curStyle ? (isEn() && I18N_ARCH_EN[curStyle.id] ? I18N_ARCH_EN[curStyle.id][0] : curStyle.name) : config.visual.style);
+        setTxt("badge-kb-base", config.keyboard.baseEnabled ? (BASE_LABELS[l][config.visual.enclosure] || config.visual.enclosure) : t("Sin fondo", "No base"));
         const curPreset = KB_PRESET_META.find((p) => p.id === config.keyboard.preset);
-        setTxt("badge-kb-preset", curPreset ? curPreset.name : config.keyboard.preset);
-        setTxt("badge-kb-shape", SHAPE_LABELS[config.keyboard.keyShape || "auto"] || "Auto");
-        setTxt("badge-ke", selectedEditCode || "Clic en tecla");
-        setTxt("badge-mouse-body", MOUSE_BODY_LABELS[config.mouse.bodyStyle] || config.mouse.bodyStyle);
-        setTxt("badge-disc-skin", DISC_SKIN_LABELS[config.mouse.discSkin || "ink_ribbon"] || config.mouse.discSkin);
-        setTxt("badge-move-mode", MOVE_MODE_LABELS[config.mouse.moveMode] || config.mouse.moveMode);
+        setTxt("badge-kb-preset", curPreset ? (isEn() && I18N_KB_PRESET_EN[curPreset.id] ? I18N_KB_PRESET_EN[curPreset.id][0] : curPreset.name) : config.keyboard.preset);
+        setTxt("badge-kb-shape", SHAPE_LABELS[l][config.keyboard.keyShape || "auto"] || "Auto");
+        setTxt("badge-ke", selectedEditCode || t("Clic en tecla", "Click a key"));
+        setTxt("badge-mouse-body", MOUSE_BODY_LABELS[l][config.mouse.bodyStyle] || config.mouse.bodyStyle);
+        setTxt("badge-disc-skin", DISC_SKIN_LABELS[l][config.mouse.discSkin || "ink_ribbon"] || config.mouse.discSkin);
+        setTxt("badge-move-mode", MOVE_MODE_LABELS[l][config.mouse.moveMode] || config.mouse.moveMode);
         const curEng = KB_AUDIO_ENGINES.find((e) => e.id === config.audio.kbEngine);
-        setTxt("badge-audio-eng", curEng ? curEng.name.replace(/^[^\w\s]+\s*/, "") : config.audio.kbEngine);
+        const engLbl = curEng ? (isEn() && I18N_AUDIO_EN[curEng.id] ? I18N_AUDIO_EN[curEng.id][0] : curEng.name) : config.audio.kbEngine;
+        setTxt("badge-audio-eng", String(engLbl).replace(/^[^\w\s]+\s*/, ""));
 
         // HUD & History
         setChk("chk-hud-kps", config.hud.showKps);
@@ -7105,18 +7177,496 @@
         document.querySelectorAll("[data-audio-engine]").forEach((b) => b.classList.toggle("active", b.dataset.audioEngine === config.audio.kbEngine));
       }
 
-      // Simple bilingual switcher for drawer labels
+      // Complete 100% Bilingual ES <-> EN i18n Engine (UI, Selects, Tooltips & Help Modal)
       const TAB_LABELS = {
         es: { presets: "Presets", keyboard: "Teclado", mouse: "Ratón", fx: "FX / HUD", audio: "Audio", obs: "OBS" },
-        en: { presets: "Presets", keyboard: "Keys", mouse: "Mouse", fx: "FX / HUD", audio: "Audio", obs: "OBS" }
+        en: { presets: "Presets", keyboard: "Keyboard", mouse: "Mouse", fx: "FX / HUD", audio: "Audio", obs: "OBS" }
       };
+
+      const I18N_LABELS_EN = {
+        "chk-kb-base-enabled": "Show background / base plate under keys",
+        "sel-enclosure": "Keyboard Base Material / Style",
+        "rng-base-op": "Base opacity",
+        "rng-base-pad": "Padding",
+        "rng-base-rad": "Base corner radius",
+        "rng-base-bw": "Base border width",
+        "rng-kb-fade": "Right fadeout",
+        "rng-kb-fade-left": "Left fadeout",
+        "chk-kb-visible": "Show Keyboard",
+        "sel-key-shape": "Keycap shape",
+        "sel-kb-font": "Key Font",
+        "inp-custom-font": "Font name installed on your PC",
+        "rng-kb-scale": "Keyboard Scale",
+        "rng-key-u": "Key size (1u)",
+        "rng-key-gap": "Key spacing",
+        "rng-key-radius": "Corner radius",
+        "rng-key-depth": "3D depth",
+        "rng-key-bw": "Key border width",
+        "rng-key-font-size": "Font size",
+        "sel-key-fw": "Font weight",
+        "sel-legend-align": "Legend alignment",
+        "chk-sub-legends": "Sub-legends (! @)",
+        "chk-lock-leds": "NUM/CAPS LEDs",
+        "chk-key-upper": "All Uppercase",
+        "chk-key-tglow": "Letter glow",
+        "chk-wasd-hi": "Special highlight color for WASD group",
+        "ke-label": "Label",
+        "ke-sub": "Sub-label",
+        "chk-mouse-visible": "Show Mouse / Disc",
+        "sel-mouse-body": "Mouse Format",
+        "sel-mouse-pos": "Position next to keyboard",
+        "rng-mouse-scale": "Mouse Scale",
+        "rng-mouse-gap": "Gap",
+        "rng-mouse-ox": "Position X",
+        "rng-mouse-oy": "Position Y",
+        "sel-disc-skin": "Medallion Skin",
+        "sel-disc-font": "Disc Font",
+        "inp-disc-title": "Center title",
+        "inp-disc-sub": "Subtitle",
+        "rng-disc-rim-w": "Rim width",
+        "rng-disc-text-sz": "Text size",
+        "rng-disc-op": "Disc opacity",
+        "rng-disc-rot": "Disc rotation",
+        "chk-disc-spin": "Animated spinning outer ring",
+        "rng-disc-img-zoom": "Image zoom",
+        "rng-disc-img-dim": "Image dim",
+        "sel-mouse-move": "Movement Mode",
+        "sel-comet-shape": "Trail shape",
+        "sel-center-dot": "Center Dot",
+        "rng-move-sens": "Sensitivity",
+        "rng-move-sustain": "Sustained hold",
+        "rng-move-smooth": "Return speed",
+        "rng-dot-size": "Dot/trail thickness",
+        "rng-move-radius": "Max travel",
+        "rng-trail-fade": "Trail fade",
+        "sel-trail-color": "Dot / Trail Color",
+        "rng-radar-size": "Radar Size",
+        "chk-sep-radar": "Add separate Aim Radar panel",
+        "sel-disc-clicks": "How to show Clicks on Circular Disc",
+        "chk-mouse-side": "MB4/MB5 buttons",
+        "chk-mouse-wheel": "Scroll wheel",
+        "chk-mouse-labels": "L/R labels",
+        "chk-mouse-cps": "CPS on buttons",
+        "chk-mouse-lh": "Left-handed mode",
+        "chk-mouse-speed": "Speed px/s",
+        "sel-rgb-mode": "RGB Effect",
+        "sel-press-anim": "Press animation",
+        "sel-particles": "Press particles",
+        "rng-rgb-speed": "RGB speed",
+        "rng-afterglow": "Release afterglow",
+        "rng-glow": "Glow intensity",
+        "rng-idle-op": "Idle opacity",
+        "rng-part-int": "Particle amount",
+        "chk-shadows": "3D Shadows",
+        "chk-crt": "CRT Scanlines",
+        "rng-overall-scale": "Overall Overlay Scale",
+        "rng-tilt-x": "Tilt X",
+        "rng-tilt-y": "Tilt Y",
+        "rng-rot-z": "Rotate Z",
+        "chk-hud-kps": "KPS + Peak + Total",
+        "chk-hud-cps": "Mouse CPS (L/R)",
+        "chk-hud-wpm": "Typing WPM",
+        "chk-hud-mspeed": "Mouse Speed",
+        "chk-hud-graph": "Live graph",
+        "chk-hist-enabled": "Show Key History Tape",
+        "rng-hist-max": "Max items",
+        "rng-hist-scale": "Tape scale",
+        "rng-hist-autohide": "Auto-hide after",
+        "chk-hist-group": "Group repeats (W ×3)",
+        "chk-hist-rev": "Reverse flow",
+        "chk-hist-mouse": "Include clicks",
+        "chk-hist-scroll": "Include scroll",
+        "chk-hist-dur": "Duration ms",
+        "chk-audio-enabled": "Audio enabled",
+        "rng-audio-vol": "Master Volume",
+        "sel-audio-mouse": "Mouse Click Engine",
+        "rng-kb-vol": "Keyboard Vol.",
+        "rng-mouse-vol": "Mouse Vol.",
+        "chk-audio-scroll": "Scroll wheel click",
+        "chk-audio-release": "Key release sound",
+        "chk-audio-special": "Space/Enter acoustics",
+        "rng-audio-pitch": "Pitch",
+        "rng-audio-human": "Organic variation",
+        "rng-audio-bright": "Brightness / Filter",
+        "rng-audio-thock": "Body / Thock",
+        "rng-audio-click": "Extra High Click",
+        "rng-audio-echo": "Echo / Room",
+        "sel-audio-scale": "Musical Scale (8-Bit, Marimba, Bubble)",
+        "chk-bridge-enabled": "Connect WebSocket",
+        "chk-local-input": "Listen to browser",
+        "inp-bridge-url": "WebSocket URL",
+        "sel-bridge-proto": "Protocol"
+      };
+
+      const I18N_SELECTS_EN = {
+        "sel-quick-editbg": { none: "🪟 OBS Transparent Background", dark: "🌑 Dark Preview", checker: "🏁 Checker Preview", deskmat: "📐 Deskmat Preview" },
+        "sel-enclosure": {
+          aluminum: "🔩 Custom Aluminum Case (with screws)", matte: "⬛ Minimalist Matte Plate",
+          glass: "🧊 Smoked Frosted Glass", pixel_box: "👾 16-Bit Retro Pixel Box",
+          neon_frame: "⚡ Cyberpunk Neon Frame", deskmat: "🧵 Stitched Deskmat",
+          wood: "🪵 Vintage Desk Wood", glow_plate: "✨ Dark Glow Plate"
+        },
+        "sel-kb-region": { iso_es: "Spanish ISO (Ñ, Intro)", ansi_us: "English ANSI (US)", icons: "Symbols (⇧ ⌃ ⏎ ␣)" },
+        "sel-key-shape": {
+          auto: "Automatic (match style)", circle: "⚪ Round (Circle)", square: "⬜ Crisp Square",
+          pill: "💊 Soft Pill", octa: "🛑 Sci-Fi Octagon", outline: "🔲 Outline Only (Transparent)"
+        },
+        "sel-kb-font": {
+          system: "Clean Sans (Pro)", pixel: "Retro Pixel / 8-Bit", mono: "Mono Terminal",
+          geometric: "Futuristic Geometric", rounded: "Soft Rounded", custom: "PC Installed Font..."
+        },
+        "sel-key-fw": { "500": "Medium", "700": "Bold", "900": "Extra Bold (Black)" },
+        "sel-legend-align": { center: "Center (Gaming)", "top-left": "Top-Left (GMK / Cherry)", "bottom-left": "Bottom-Left (Minimal)" },
+        "sel-mouse-body": {
+          circular_disc: "⭕ Circular Disc / Medallion (Reference Style)", gaming_ergo: "🖱️ Ergonomic Gaming Pro",
+          symmetrical: "🖱️ Ultralight Esports (Superlight)", retro_ball: "💾 90s Retro / Pixel 3-Button",
+          compact_pill: "💊 Classic Input Overlay Pill", tactical_split: "🎛️ Tactical Split + Radar"
+        },
+        "sel-mouse-pos": {
+          overlap_br: "↘ Overlap Bottom-Right", overlap_tr: "↗ Overlap Top-Right", overlap_bl: "↙ Overlap Bottom-Left",
+          right: "➡ Right (Side by side)", left: "⬅ Left (Left-handed)", bottom: "⬇ Bottom", top: "⬆ Top"
+        },
+        "sel-disc-skin": {
+          ink_ribbon: "🎞️ Vintage Ink Ribbon (Resident Evil)", minimal_ring: "⭕ Minimal Pro Ring",
+          vinyl_record: "💿 Retro Vinyl (Grooves)", pixel_radar: "👾 8-Bit Pixel Radar",
+          cyber_hud: "⚡ Cyber / Sci-Fi Reactor", radar_scope: "🟢 Military / CRT Radar",
+          tactical_reticle: "🎯 Tactical Sniper Reticle", neon_ring: "🌌 Transparent Neon Ring",
+          gold_medallion: "🪙 Gold Metallic Medallion", glass_orb: "🧊 Aero Glass Orb",
+          kawaii_badge: "🌸 Kawaii Pastel Badge", custom_image: "🖼️ My Own Image / PNG Logo"
+        },
+        "sel-disc-font": { serif: "Vintage Serif (Classic)", sans: "Clean Sans (Modern)", pixel: "Retro Pixel / Mono", geo: "Futuristic / Tactical" },
+        "sel-mouse-move": {
+          comet_tether: "✨ Sustained Comet + Center Dot (Reference!)", comet_ribbon: "🔥 Sustained Comet + Curved Trail",
+          dot_pad: "⚪ Floating Dot in Circle", arrow: "↗ Classic Vector Arrow (Input Overlay)",
+          trail_radar: "💫 Free Ribbon Trail", compass_ring: "🧭 360° Directional Compass Ring",
+          crosshair_xy: "✚ X/Y Crosshair", mouse_slide: "🖱️ Sliding Mouse + Tilt",
+          combo: "⚡ Full Combo (Slide + Arrow + Trail)", none: "Disabled (Clicks & wheel only)"
+        },
+        "sel-comet-shape": {
+          teardrop: "💧 Smooth Comet (Reference)", laser: "⚡ Thin Uniform Laser",
+          needle: "🔺 Sharp Arrow Tip", pixel: "👾 8-Bit Pixel Block", hollow: "⭕ Hollow Ring Tip"
+        },
+        "sel-center-dot": { solid: "⚪ Solid Glowing Dot", ring: "⭕ Hollow Ring", cross: "✚ Crosshair", none: "Hidden (Tip only)" },
+        "sel-trail-color": { white: "⚪ Glowing White", accent: "🎨 Match Theme", rainbow: "🌈 RGB Rainbow", custom: "🖌️ Custom" },
+        "sel-disc-clicks": {
+          rim_arcs: "Glowing rim arcs (L/R/Scroll)", half_fill: "Illuminated Left / Right half",
+          flash: "Full rim flash", pills: "Corner L / R pills", none: "Hidden (Dot & trail only)"
+        },
+        "sel-rgb-mode": {
+          off: "Static (Theme)", wave: "🌈 Rainbow Wave", ripple: "💥 Reactive Press Ripple",
+          reactive_cycle: "✨ Reactive RGB Cycle", breathing: "🌬️ Neon Breathing", heatmap: "🔥 Heatmap"
+        },
+        "sel-press-anim": {
+          mech: "Mechanical Sink", classic: "Smooth Press", bounce: "Elastic Bounce",
+          punch: "Hard Slam", pop: "Pop Flash", shake: "Micro-Shake", ripple: "Soft Pulse"
+        },
+        "sel-particles": {
+          off: "Disabled", sparks: "✨ Electric Sparks", stars: "★ Pixel Stars",
+          rings: "◎ Shockwave Rings", fire: "🔥 Embers / Fire", matrix: "01 Matrix Bits", sakura: "🌸 Sakura Petals"
+        },
+        "sel-edit-bg": { none: "Local preview: Transparent", checker: "Local preview: Checker", dark: "Local preview: Dark", deskmat: "Local preview: Deskmat" },
+        "sel-hud-pos": { bottom: "HUD Bottom", top: "HUD Top" },
+        "sel-hist-preset": { theme: "Style: Match Theme", clean: "Style: Clean Pill", pixel: "Style: Retro Pixel", terminal: "Style: CRT Terminal", minimal: "Style: Minimal" },
+        "sel-hist-dock": { bottom: "Position: Bottom", top: "Position: Top", left: "Position: Left", right: "Position: Right" },
+        "sel-audio-mouse": {
+          auto: "Auto (Match keyboard)", omron_gaming: "🖱️ Omron Gaming Microswitch",
+          kailh_gm8: "⚡ Kailh GM 8.0 Ultra-Crisp", retro_ball_90s: "💾 90s Ball Mouse / Win98",
+          real_pcm: "🎧 Real 32 kHz PCM Pack", silent_optical: "🔇 Silent Optical",
+          win95_pop: "🪟 Windows 95/XP Click", bubble_pop: "🫧 Soft Bubble Pop", chip_laser: "👾 8-Bit Chiptune Laser"
+        },
+        "sel-audio-scale": {
+          pentatonic_c: "C Major Pentatonic", pentatonic_minor: "Minor Pentatonic (Lo-Fi)",
+          hirajoshi: "Japanese Hirajoshi", arcade: "Classic Arcade", chromatic: "Chromatic"
+        },
+        "sel-bridge-proto": { auto: "Auto (Both)", input_overlay: "OBS Input Overlay", kbm: "Raw Input Bridge" }
+      };
+
+      const I18N_ID_TEXT_EN = {
+        "btn-help-quick": "❓ Help",
+        "btn-open-help": "❓ Help",
+        "btn-close-help": "✕ Close",
+        "btn-help-try-demo": "▶ Start Demo & Try",
+        "btn-help-done": "Got it!",
+        "btn-reset-key-overrides": "↺ Clear all edited keys",
+        "ke-close": "Done",
+        "ke-use-custom-colors": "🎨 Apply colors",
+        "ke-toggle-hide": "👁 Hide / Show",
+        "ke-reset-one": "↺ Reset key",
+        "key-editor-empty": "Click directly on any key on the on-screen keyboard to change its label, custom color, width, or hide it.",
+        "btn-reset-mouse-pos": "↺ Center",
+        "btn-upload-disc-img": "🖼️ Upload Image / PNG Logo",
+        "btn-clear-disc-img": "✕ Remove image",
+        "btn-reset-heatmap": "🔥 Clear Heatmap",
+        "btn-reset-tilt": "↺ Flat (0° / 0° / 0°)",
+        "btn-clear-hist": "🗑 Clear",
+        "btn-test-audio": "▶ Test",
+        "btn-clear-stuck": "↺ Release keys",
+        "btn-copy-obs-lock": "🔒 Copy OBS URL (?lock=1)",
+        "btn-copy-obs-url": "🔗 Editable URL",
+        "btn-copy-bridge-obs": "⚡ Bridge HTTP URL",
+        "btn-export-json": "📋 Export",
+        "btn-import-json": "📥 Import",
+        "btn-factory-reset": "⚠ Factory Reset"
+      };
+
+      const I18N_EXACT_EN = {
+        "🧱 Fondo teclado": "🧱 KB Base",
+        "🔊 Sonido teclas": "🔊 Key Audio",
+        "Todos": "All",
+        "Vintage / Retro": "Vintage / Retro",
+        "Clean / Esports": "Clean / Esports",
+        "Custom GMK": "Custom GMK",
+        "Neón / RGB / CRT": "Neon / RGB / CRT",
+        "🎨 Temas Completos (24 Presets)": "🎨 Full Themes (24 Presets)",
+        "🏛️ Estilo de Teclas (9 Motores)": "🏛️ Key Styles (9 Engines)",
+        "🧱 Fondo / Base debajo del Teclado": "🧱 Keyboard Base / Background",
+        "⌨️ Distribución (16 Layouts)": "⌨️ Keyboard Layout (16 Presets)",
+        "🔤 Forma, Tamaño y Tipografía": "🔤 Shape, Size & Typography",
+        "🖌️ Colores del Teclado y Grupos": "🖌️ Keyboard & Group Colors",
+        "✏️ Editor Tecla por Tecla": "✏️ Per-Key Editor",
+        "🖱️ Formato y Posición del Ratón": "🖱️ Mouse Format & Position",
+        "⭕ Diseño del Disco Circular (12 Skins)": "⭕ Circular Disc Design (12 Skins)",
+        "🎯 Movimiento y Trazo Sostenido": "🎯 Movement & Sustained Trail",
+        "🔘 Clics, Rueda y Colores del Ratón": "🔘 Clicks, Wheel & Mouse Colors",
+        "🌈 Iluminación RGB, Partículas y FX": "🌈 RGB Lighting, Particles & FX",
+        "📐 Perspectiva 3D, Escala y Vista Previa": "📐 3D Perspective, Scale & Preview",
+        "📊 Telemetría HUD (KPS / CPS / WPM)": "📊 HUD Telemetry (KPS / CPS / WPM)",
+        "📜 Historial de Teclas (Keycaster)": "📜 Key History (Keycaster)",
+        "⌨️ Packs de Teclado (18 Clásicos)": "⌨️ Keyboard Audio Packs (18 Classics)",
+        "🖱️ Ratón, Rueda y Realismo": "🖱️ Mouse, Wheel & Realism",
+        "🎛️ Ecualizador DSP, Thock y Eco": "🎛️ DSP EQ, Thock & Room Echo",
+        "🔌 Captura Global (OBS Input Overlay / Bridge)": "🔌 Global Capture (OBS Input Overlay / Bridge)",
+        "⚡ 3 Perfiles Rápidos (Shift + 1/2/3)": "⚡ 3 Quick Profiles (Shift + 1/2/3)",
+        "🎥 Enlace OBS y Backup JSON": "🎥 OBS Link & JSON Backup",
+        "Color Fondo": "Base Color",
+        "Color Borde": "Border Color",
+        "Tecla Base": "Key Base",
+        "Borde Tecla": "Key Border",
+        "Texto Tecla": "Key Text",
+        "Tecla Activa": "Active Key",
+        "Texto Activo": "Active Text",
+        "Brillo / Glow": "Glow",
+        "Grupo WASD": "WASD Group",
+        "Modificadores": "Modifiers",
+        "Acentos (Esp/Ent)": "Accents (Spc/Ent)",
+        "Fondo": "Fill",
+        "Activo": "Active",
+        "Aro": "Rim",
+        "Texto": "Text",
+        "Color personalizado de trazo": "Custom trail color",
+        "Ratón Activo": "Active Mouse",
+        "Cuerpo Ratón": "Mouse Body",
+        "❓ Guía Rápida y Tutorial — KB+M Pro Studio": "❓ Quick Guide & Tutorial — KB+M Pro Studio",
+        "🚀 Inicio y OBS": "🚀 Setup & OBS",
+        "⌨️ Teclado y Fondo": "⌨️ Keyboard & Base",
+        "⭕ Disco y Trazo": "⭕ Disc & Comet",
+        "✨ Estilos y Audio": "✨ Styles & Audio",
+        "⚡ Atajos y Trucos": "⚡ Shortcuts & Tips",
+        "⚙ Configurar (F2)": "⚙ Settings (F2)",
+        "VEL": "SPD"
+      };
+
+      const I18N_PLACEHOLDERS_EN = {
+        "inp-drawer-search": "🔍 Search setting (e.g. base, disc, trail, image, color, tilt, OBS)...",
+        "inp-custom-font": "e.g. Press Start 2P, JetBrains Mono, Impact",
+        "txt-json-config": "Paste an exported JSON here or click Export..."
+      };
+
+      const I18N_TITLES_EN = {
+        "btn-help-quick": "Open interactive Guide & Tutorial (F1)",
+        "btn-demo-quick": "Start/Stop animated live demo",
+        "btn-mute-quick": "Mute/Unmute key & mouse clicks",
+        "btn-open-config": "Open Configuration Studio (F2)",
+        "btn-open-help": "Step-by-step guide & tips (F1)",
+        "btn-close-config": "Close (F2 / Esc)",
+        "btn-clear-search": "Clear search",
+        "sel-quick-editbg": "Local preview background (always transparent in OBS)",
+        "sel-edit-bg": "Only visible outside ?lock=1",
+        "ke-width": "Width (u)"
+      };
+
+      const HELP_PANES_EN = {
+        "hpane-obs": `
+          <div class="help-step">
+            <h3>1. How to add it to OBS Studio (100% Transparent)</h3>
+            <ul>
+              <li>Customize your keyboard, mouse disc, and audio here by pressing <span class="help-kbd">F2</span>.</li>
+              <li>Go to the <b>OBS</b> tab and click <b>🔒 Copy OBS URL (?lock=1)</b> (or load <code>index.html</code> as a Local File).</li>
+              <li>In OBS, add a <b>Browser Source</b> using the recommended size shown in the OBS tab. Any local preview background disappears automatically in <code>?lock=1</code>.</li>
+            </ul>
+          </div>
+          <div class="help-step">
+            <h3>2. How to capture keyboard & mouse while gaming (2 options)</h3>
+            <ul>
+              <li><b>Option A — Single <code>index.html</code> with OBS Input Overlay plugin:</b> In OBS go to <i>Tools → Input Overlay Settings</i>, check <b>Enable WebSocket Server</b> (port <code>16899</code>) and restart OBS. This HTML connects automatically with nothing extra to run!</li>
+              <li><b>Option B — Included Raw Input Bridge (ideal for 3D FPS games):</b> Double-click <code>Iniciar-Bridge.bat</code> (or <code>Iniciar-Bridge-Oculto.vbs</code>). It captures true raw mouse movement even when a shooter locks the cursor to the center of the screen.</li>
+            </ul>
+          </div>`,
+        "hpane-kb": `
+          <div class="help-step">
+            <h3>🧱 Remove or customize the background under the keys</h3>
+            <ul>
+              <li>Open the <b>Presets</b> tab (quick toggle <b>🧱 KB Base</b>) or go to <b>Keyboard → 🧱 Keyboard Base / Background</b>.</li>
+              <li>Uncheck <b>Show background / base plate under keys</b> to leave <b>only the keys floating transparently</b> over your stream.</li>
+              <li>When enabled, choose from <b>8 materials</b> (Aluminum, Matte Plate, Glass, Pixel Box, Neon, Deskmat, Wood, Glow Plate) and adjust <b>Opacity (0–100%)</b>, padding, border, and <b>Left/Right Fadeout</b>.</li>
+            </ul>
+          </div>
+          <div class="help-step">
+            <h3>✏️ Edit any key individually</h3>
+            <ul>
+              <li>With the <span class="help-kbd">F2</span> menu open, <b>click directly on any key</b> on the on-screen keyboard.</li>
+              <li>You can change its label, sub-label, idle color, active color, width in units (<code>u</code>), or hide it completely.</li>
+              <li>In <b>Keyboard → Shape, Size & Typography</b> you can force <b>Round, Square, Pill, Octagon, or Outline-Only</b> keys and use any font installed on your PC.</li>
+            </ul>
+          </div>`,
+        "hpane-disc": `
+          <div class="help-step">
+            <h3>⭕ Customize the Circular Mouse Disc (Ink Ribbon or your own logo)</h3>
+            <ul>
+              <li>In <b>Mouse → ⭕ Circular Disc Design</b> you have <b>12 built-in skins</b> (Vintage Ink Ribbon, Minimal, Spinning Vinyl, Pixel, Cyber Reactor, CRT Radar, Tactical Reticle, Neon Ring, Gold Medallion, Glass Orb, Kawaii).</li>
+              <li>Type any <b>Center Title & Subtitle</b>, change font, text size, colors, rim width, rotation, or turn on the <b>animated spinning outer ring</b>.</li>
+              <li>Click <b>🖼️ Upload Image / PNG Logo</b> to place your own logo, game emblem, or avatar inside the circle (saved offline with Zoom & Dim controls).</li>
+              <li><b>Pro tip:</b> With <span class="help-kbd">F2</span> open, <b>drag the circle directly with your cursor</b> to place it anywhere you want.</li>
+            </ul>
+          </div>
+          <div class="help-step">
+            <h3>✨ Tuning the Sustained Comet Trail</h3>
+            <ul>
+              <li>In <b>Mouse → 🎯 Movement & Sustained Trail</b>, the <b>Sustained Comet + Center Dot</b> mode keeps a glowing dot centered at rest and stretches into a steady glowing beam while you move continuously in a direction.</li>
+              <li>Increase <b>Sustained hold (ms)</b> so the beam holds steady during long turns, or pick a trail shape (<i>Smooth Comet, Thin Laser, Sharp Arrow, Pixel Block, or Hollow Ring</i>).</li>
+            </ul>
+          </div>`,
+        "hpane-fx": `
+          <div class="help-step">
+            <h3>🎨 24 Themes, 9 Styles, RGB & Particles</h3>
+            <ul>
+              <li>Use the <b>🔍 Search setting</b> bar at the top of the drawer to jump straight to any option across all tabs.</li>
+              <li>In <b>FX / HUD</b> you can enable <b>Rainbow Wave</b>, <b>Reactive Press Ripple</b>, <b>Heatmap</b>, particles, <b>3D Tilt X/Y/Z</b>, live <b>KPS / CPS / WPM</b> counters, and the <b>Keycaster</b> history tape.</li>
+            </ul>
+          </div>
+          <div class="help-step">
+            <h3>🔊 18 Classic Keyboard Audio Packs + 9 Mouse Engines</h3>
+            <ul>
+              <li>In the <b>Audio</b> tab click any pack to audition it instantly: <i>IBM Model M, Cherry MX Blue, Holy Panda Thock, Creamy Marble, Topre, Vintage Typewriter (with real Enter bell!), 90s PC, Real 32 kHz PCM Pack, Win95, 8-Bit, Game Boy, Lo-Fi Marimba</i> and more.</li>
+              <li>Mouse clicks and mechanical scroll wheel clicks can be mixed independently.</li>
+            </ul>
+          </div>`,
+        "hpane-keys": `
+          <div class="help-step">
+            <h3>⚡ Keyboard Shortcuts & URL Parameters</h3>
+            <ul>
+              <li><span class="help-kbd">F1</span> — Open / close this Help window.</li>
+              <li><span class="help-kbd">F2</span> — Open / close the Studio configuration panel.</li>
+              <li><span class="help-kbd">Esc</span> — Close Help or the configuration panel.</li>
+              <li><span class="help-kbd">Shift + 1 / 2 / 3</span> — Instantly switch between your 3 saved Quick Profiles live.</li>
+              <li><code>?lock=1</code> — Locks the hover bar and keeps the background 100% transparent for OBS streams.</li>
+              <li><code>?demo=1</code> — Starts with the live animated demo running.</li>
+              <li><code>?config=1</code> — Opens with the Studio drawer expanded.</li>
+            </ul>
+          </div>`
+      };
+
+      function swapCachedText(el, enStr, isHtml = false) {
+        if (!el) return;
+        const prop = isHtml ? "innerHTML" : "textContent";
+        const key = isHtml ? "esHtml" : "es";
+        if (el.dataset[key] === undefined) el.dataset[key] = el[prop];
+        el[prop] = isEn() ? enStr : el.dataset[key];
+      }
+
       function applyLang() {
         const l = config.lang === "en" ? "en" : "es";
+        const en = l === "en";
+        document.documentElement.lang = l;
+        document.title = en
+          ? "KB+M Pro Input Overlay — Keyboard & Mouse Studio for OBS"
+          : "KB+M Pro Input Overlay — Estudio Teclado y Ratón para OBS";
+
+        document.getElementById("btn-lang-es").classList.toggle("active", !en);
+        document.getElementById("btn-lang-en").classList.toggle("active", en);
+
+        // 1. Main Tabs
         document.querySelectorAll(".tab-btn").forEach((b) => {
           if (TAB_LABELS[l][b.dataset.tab]) b.textContent = TAB_LABELS[l][b.dataset.tab];
         });
-        document.getElementById("btn-lang-es").classList.toggle("active", l === "es");
-        document.getElementById("btn-lang-en").classList.toggle("active", l === "en");
+
+        // 2. All <label for="...">
+        document.querySelectorAll("label[for]").forEach((lbl) => {
+          const enStr = I18N_LABELS_EN[lbl.getAttribute("for")];
+          if (enStr) swapCachedText(lbl, enStr);
+        });
+
+        // 3. All <select> options
+        Object.entries(I18N_SELECTS_EN).forEach(([selId, optMap]) => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          Array.from(sel.options).forEach((opt) => {
+            const enStr = optMap[opt.value];
+            if (enStr) swapCachedText(opt, enStr);
+          });
+        });
+
+        // 4. Elements by ID
+        Object.entries(I18N_ID_TEXT_EN).forEach(([id, enStr]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          // Preserve inner <span> if button has a single child span (hover pills)
+          const target = el.children.length === 1 && el.firstElementChild.tagName === "SPAN" ? el.firstElementChild : el;
+          swapCachedText(target, enStr);
+        });
+
+        // 5. Exact phrase matches (accordion titles, color chips, filter pills, help tabs, etc.)
+        document.querySelectorAll(".acc-sum-left, .color-chip-row > span, .quick-toggle-card > span, .filter-pill, .help-tab-btn, .help-head h2, #btn-open-config > span:last-child, #mouse-speed-pill > span:first-child").forEach((el) => {
+          if (el.dataset.es === undefined) el.dataset.es = el.textContent.trim();
+          const enStr = I18N_EXACT_EN[el.dataset.es];
+          if (enStr) el.textContent = en ? enStr : el.dataset.es;
+        });
+
+        // 6. Rich inline hints & telemetry labels
+        const dragHint = document.querySelector("#tab-mouse .field-row .hint");
+        if (dragHint) swapCachedText(dragHint, "💡 You can also <b>drag the disc</b> directly on screen.", true);
+        const helpFootHint = document.querySelector(".help-foot .hint");
+        if (helpFootHint) swapCachedText(helpFootHint, "Use <b>🔍 Search</b> at the top of the panel to jump straight to any setting.", true);
+        const editSpan = document.querySelector("#key-editor-box .field-row > span");
+        if (editSpan && editSpan.firstChild && editSpan.firstChild.nodeType === 3) {
+          editSpan.firstChild.nodeValue = en ? "Editing: " : "Editando: ";
+        }
+        const monLastSpan = document.querySelector(".monitor-box > div > span:first-child");
+        if (monLastSpan && monLastSpan.firstChild && monLastSpan.firstChild.nodeType === 3) {
+          monLastSpan.firstChild.nodeValue = en ? "Last: " : "Última: ";
+        }
+        const peakLbl = document.querySelector("#val-kps-peak")?.parentElement;
+        if (peakLbl && peakLbl.firstChild && peakLbl.firstChild.nodeType === 3) {
+          peakLbl.firstChild.nodeValue = en ? "PEAK " : "PICO ";
+        }
+
+        // 7. Placeholders & tooltips
+        Object.entries(I18N_PLACEHOLDERS_EN).forEach(([id, enStr]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.dataset.esPh === undefined) el.dataset.esPh = el.placeholder || "";
+          el.placeholder = en ? enStr : el.dataset.esPh;
+        });
+        Object.entries(I18N_TITLES_EN).forEach(([id, enStr]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.dataset.esTitle === undefined) el.dataset.esTitle = el.title || "";
+          el.title = en ? enStr : el.dataset.esTitle;
+        });
+
+        // 8. Full 5-Tab Help / Tutorial Modal Panes
+        Object.entries(HELP_PANES_EN).forEach(([paneId, enHtml]) => {
+          const pane = document.getElementById(paneId);
+          if (pane) swapCachedText(pane, enHtml, true);
+        });
+
+        // 9. Refresh dynamic grids, profiles, bridge status, OBS preview & badges
+        buildDynamicGrids();
+        renderProfilesUi();
+        setBridgeUiState(bridgeConnected, detectedProto);
+        updateMonitorUi();
+        syncControlsFromConfig();
+        if (typeof window.__refreshObsUrlPreview === "function") window.__refreshObsUrlPreview();
       }
 
       // =========================================================================
@@ -7131,12 +7681,12 @@
         on("btn-demo-quick", "click", () => toggleDemoMode());
         on("btn-toggle-demo", "click", () => toggleDemoMode());
         on("btn-quick-demo", "click", () => toggleDemoMode());
-        on("btn-clear-stuck", "click", () => { releaseAllInputs(); showToast("Teclas liberadas"); });
+        on("btn-clear-stuck", "click", () => { releaseAllInputs(); showToast(t("Teclas liberadas", "Keys released")); });
         on("btn-mute-quick", "click", () => {
           config.audio.enabled = !config.audio.enabled;
           if (config.audio.enabled) playKeyboardSound("Space", true);
           saveConfig(); syncControlsFromConfig();
-          showToast(config.audio.enabled ? "🔊 Audio activado" : "🔇 Audio silenciado");
+          showToast(config.audio.enabled ? t("🔊 Audio activado", "🔊 Audio enabled") : t("🔇 Audio silenciado", "🔇 Audio muted"));
         });
         on("btn-lang-es", "click", () => { config.lang = "es"; saveConfig(); applyLang(); showToast("Idioma: Español"); });
         on("btn-lang-en", "click", () => { config.lang = "en"; saveConfig(); applyLang(); showToast("Language: English"); });
@@ -7146,7 +7696,7 @@
         on("btn-open-help", "click", () => setHelpModal(true));
         on("btn-close-help", "click", () => setHelpModal(false));
         on("btn-help-done", "click", () => setHelpModal(false));
-        on("btn-help-try-demo", "click", () => { setHelpModal(false); toggleDemoMode(true); showToast("▶ Demo animada activa"); });
+        on("btn-help-try-demo", "click", () => { setHelpModal(false); toggleDemoMode(true); showToast(t("▶ Demo animada activa", "▶ Live demo running")); });
         on("help-backdrop", "click", (e) => { if (e.target.id === "help-backdrop") setHelpModal(false); });
         document.querySelectorAll("#help-tabs .help-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -7172,7 +7722,9 @@
             config.visual.enclosure = "aluminum";
           }
           saveConfig(); applyVisualVars(); syncControlsFromConfig();
-          showToast(config.keyboard.baseEnabled ? "🧱 Fondo del teclado activado" : "🪟 Fondo del teclado oculto (solo teclas)");
+          showToast(config.keyboard.baseEnabled
+            ? t("🧱 Fondo del teclado activado", "🧱 Keyboard base enabled")
+            : t("🪟 Fondo del teclado oculto (solo teclas)", "🪟 Keyboard base hidden (keys only)"));
         };
         on("chk-quick-base", "change", (e) => setBaseEnabled(e.target.checked));
         on("chk-kb-base-enabled", "change", (e) => setBaseEnabled(e.target.checked));
@@ -7191,7 +7743,7 @@
         on("inp-bridge-url", "change", (e) => { config.bridge.url = e.target.value.trim() || "ws://127.0.0.1:16899"; saveConfig(); connectBridge(); });
         on("sel-bridge-proto", "change", (e) => { config.bridge.protocol = e.target.value; saveConfig(); });
         on("chk-local-input", "change", (e) => { config.bridge.localInput = e.target.checked; saveConfig(); });
-        on("btn-bridge-reconnect", "click", () => { connectBridge(); showToast("Reconectando Bridge..."); });
+        on("btn-bridge-reconnect", "click", () => { connectBridge(); showToast(t("Reconectando Bridge...", "Reconnecting Bridge...")); });
 
         // Tab 2: Keyboard (Base Plate, Layout, Shape, Typography & Colors)
         on("sel-enclosure", "change", (e) => {
@@ -7244,14 +7796,14 @@
         on("ke-reset-one", "click", () => {
           if (!selectedEditCode) return;
           delete config.keyboard.keyOverrides[selectedEditCode];
-          saveConfig(); renderKeyboard(); showToast("Tecla restablecida");
+          saveConfig(); renderKeyboard(); showToast(t("Tecla restablecida", "Key reset"));
         });
         on("ke-close", "click", () => {
           selectedEditCode = null;
           document.getElementById("key-editor-box").style.display = "none";
           document.getElementById("key-editor-empty").style.display = "block";
           const bke = document.getElementById("badge-ke");
-          if (bke) bke.textContent = "Clic en tecla";
+          if (bke) bke.textContent = t("Clic en tecla", "Click a key");
           renderKeyboard();
         });
         on("btn-reset-key-overrides", "click", () => {
@@ -7260,8 +7812,8 @@
           document.getElementById("key-editor-box").style.display = "none";
           document.getElementById("key-editor-empty").style.display = "block";
           const bke = document.getElementById("badge-ke");
-          if (bke) bke.textContent = "Clic en tecla";
-          saveConfig(); renderKeyboard(); showToast("Ediciones por tecla limpiadas");
+          if (bke) bke.textContent = t("Clic en tecla", "Click a key");
+          saveConfig(); renderKeyboard(); showToast(t("Ediciones por tecla limpiadas", "All per-key edits cleared"));
         });
 
         // Tab 3: Mouse & Circular Disc Studio
@@ -7272,7 +7824,7 @@
         on("rng-mouse-gap", "input", (e) => { config.mouse.gap = Number(e.target.value); saveConfig(); applyVisualVars(); syncControlsFromConfig(); });
         on("rng-mouse-ox", "input", (e) => { config.mouse.offsetX = Number(e.target.value); saveConfig(); applyVisualVars(); syncControlsFromConfig(); });
         on("rng-mouse-oy", "input", (e) => { config.mouse.offsetY = Number(e.target.value); saveConfig(); applyVisualVars(); syncControlsFromConfig(); });
-        on("btn-reset-mouse-pos", "click", () => { config.mouse.offsetX = 0; config.mouse.offsetY = 0; saveConfig(); applyVisualVars(); syncControlsFromConfig(); showToast("Posición del ratón centrada"); });
+        on("btn-reset-mouse-pos", "click", () => { config.mouse.offsetX = 0; config.mouse.offsetY = 0; saveConfig(); applyVisualVars(); syncControlsFromConfig(); showToast(t("Posición del ratón centrada", "Mouse position centered")); });
         on("chk-mouse-side", "change", (e) => { config.mouse.showSideButtons = e.target.checked; saveConfig(); renderMouse(); });
         on("chk-mouse-wheel", "change", (e) => { config.mouse.showWheel = e.target.checked; saveConfig(); renderMouse(); });
         on("chk-mouse-labels", "change", (e) => { config.mouse.showLabels = e.target.checked; saveConfig(); renderMouse(); });
@@ -7299,7 +7851,7 @@
           try { localStorage.removeItem(DISC_IMG_KEY); } catch {}
           discCustomImg = null;
           if (config.mouse.discSkin === "custom_image") config.mouse.discSkin = "ink_ribbon";
-          saveConfig(); syncControlsFromConfig(); showToast("Imagen del disco eliminada");
+          saveConfig(); syncControlsFromConfig(); showToast(t("Imagen del disco eliminada", "Disc image removed"));
         });
         on("file-disc-img", "change", (e) => {
           const f = e.target.files && e.target.files[0];
@@ -7322,7 +7874,7 @@
               config.mouse.bodyStyle = "circular_disc";
               config.mouse.discSkin = "custom_image";
               saveConfig(); renderMouse(); syncControlsFromConfig();
-              showToast("🖼️ Imagen personalizada aplicada al disco!");
+              showToast(t("🖼️ Imagen personalizada aplicada al disco!", "🖼️ Custom image applied to disc!"));
             };
             img.src = String(reader.result);
           };
@@ -7398,7 +7950,7 @@
         on("chk-crt", "change", (e) => { config.visual.crtScanlines = e.target.checked; saveConfig(); applyVisualVars(); });
         on("sel-edit-bg", "change", (e) => { config.visual.editBg = e.target.value; saveConfig(); applyVisualVars(); syncControlsFromConfig(); });
         on("btn-reset-tilt", "click", () => { config.visual.tiltX = 0; config.visual.tiltY = 0; config.visual.rotateZ = 0; saveConfig(); applyVisualVars(); syncControlsFromConfig(); });
-        on("btn-reset-heatmap", "click", () => { keyHeatCounts.clear(); maxKeyHeat = 1; showToast("Mapa de calor reiniciado"); });
+        on("btn-reset-heatmap", "click", () => { keyHeatCounts.clear(); maxKeyHeat = 1; showToast(t("Mapa de calor reiniciado", "Heatmap cleared")); });
 
         const bindColor = (id, field) => on(id, "input", (e) => {
           config.visual[field] = e.target.value;
@@ -7524,7 +8076,7 @@
             fallbackInputEl.select();
             fallbackInputEl.setSelectionRange(0, str.length);
           }
-          showToast("⚠️ No se pudo copiar automáticamente — pulsa Ctrl+C (URL seleccionada)");
+          showToast(t("⚠️ No se pudo copiar automáticamente — pulsa Ctrl+C (URL seleccionada)", "⚠️ Could not auto-copy — press Ctrl+C (URL selected)"));
           return false;
         }
 
@@ -7538,9 +8090,8 @@
         };
 
         const modeLabelMap = {
-          lock: "Bloqueada (?lock=1)",
-          edit: "Editable",
-          bridge: "Bridge HTTP (?lock=1)"
+          es: { lock: "Bloqueada (?lock=1)", edit: "Editable", bridge: "Bridge HTTP (?lock=1)" },
+          en: { lock: "Locked (?lock=1)", edit: "Editable", bridge: "Bridge HTTP (?lock=1)" }
         };
 
         function generateObsUrlForMode(mode = lastObsMode, persist = false) {
@@ -7550,9 +8101,13 @@
           const { url, stamp } = buildUrl(base, locked, persist);
           const inp = document.getElementById("inp-obs-url");
           const meta = document.getElementById("obs-url-meta");
+          const l = isEn() ? "en" : "es";
           if (inp) inp.value = url;
           if (meta) {
-            meta.textContent = `Vista previa (${modeLabelMap[mode]}) · ${url.length} chars · Pulsa un botón arriba para copiar`;
+            meta.textContent = t(
+              `Vista previa (${modeLabelMap[l][mode]}) · ${url.length} chars · Pulsa un botón arriba para copiar`,
+              `Preview (${modeLabelMap[l][mode]}) · ${url.length} chars · Click a button above to copy`
+            );
           }
           return { url, stamp, inp };
         }
@@ -7565,33 +8120,33 @@
 
         on("btn-copy-obs-lock", "click", async () => {
           const { url, stamp, inp } = generateObsUrlForMode("lock", true);
-          const ok = await copyText(url, "🔒 URL bloqueada (?lock=1) copiada para OBS", inp);
+          const ok = await copyText(url, t("🔒 URL bloqueada (?lock=1) copiada para OBS", "🔒 Locked OBS URL (?lock=1) copied"), inp);
           const meta = document.getElementById("obs-url-meta");
           if (meta) meta.textContent = ok
-            ? `✓ Copiada (Bloqueada ?lock=1) · ${url.length} chars · v=${stamp}`
-            : `⚠️ Pulsa Ctrl+C para copiar (Bloqueada) · ${url.length} chars · v=${stamp}`;
+            ? t(`✓ Copiada (Bloqueada ?lock=1) · ${url.length} chars · v=${stamp}`, `✓ Copied (Locked ?lock=1) · ${url.length} chars · v=${stamp}`)
+            : t(`⚠️ Pulsa Ctrl+C para copiar (Bloqueada) · ${url.length} chars · v=${stamp}`, `⚠️ Press Ctrl+C to copy (Locked) · ${url.length} chars · v=${stamp}`);
         });
         on("btn-copy-obs-url", "click", async () => {
           const { url, stamp, inp } = generateObsUrlForMode("edit", true);
-          const ok = await copyText(url, "🔗 URL editable copiada", inp);
+          const ok = await copyText(url, t("🔗 URL editable copiada", "🔗 Editable URL copied"), inp);
           const meta = document.getElementById("obs-url-meta");
           if (meta) meta.textContent = ok
-            ? `✓ Copiada (Editable) · ${url.length} chars · v=${stamp}`
-            : `⚠️ Pulsa Ctrl+C para copiar (Editable) · ${url.length} chars · v=${stamp}`;
+            ? t(`✓ Copiada (Editable) · ${url.length} chars · v=${stamp}`, `✓ Copied (Editable) · ${url.length} chars · v=${stamp}`)
+            : t(`⚠️ Pulsa Ctrl+C para copiar (Editable) · ${url.length} chars · v=${stamp}`, `⚠️ Press Ctrl+C to copy (Editable) · ${url.length} chars · v=${stamp}`);
         });
         on("btn-copy-bridge-obs", "click", async () => {
           const { url, stamp, inp } = generateObsUrlForMode("bridge", true);
-          const ok = await copyText(url, "⚡ URL Bridge HTTP (?lock=1) copiada para OBS", inp);
+          const ok = await copyText(url, t("⚡ URL Bridge HTTP (?lock=1) copiada para OBS", "⚡ Bridge HTTP OBS URL (?lock=1) copied"), inp);
           const meta = document.getElementById("obs-url-meta");
           if (meta) meta.textContent = ok
-            ? `✓ Copiada (Bridge HTTP ?lock=1) · ${url.length} chars · v=${stamp}`
-            : `⚠️ Pulsa Ctrl+C para copiar (Bridge HTTP) · ${url.length} chars · v=${stamp}`;
+            ? t(`✓ Copiada (Bridge HTTP ?lock=1) · ${url.length} chars · v=${stamp}`, `✓ Copied (Bridge HTTP ?lock=1) · ${url.length} chars · v=${stamp}`)
+            : t(`⚠️ Pulsa Ctrl+C para copiar (Bridge HTTP) · ${url.length} chars · v=${stamp}`, `⚠️ Press Ctrl+C to copy (Bridge HTTP) · ${url.length} chars · v=${stamp}`);
         });
         on("btn-export-json", "click", () => {
           const str = JSON.stringify(config, null, 2);
           const ta = document.getElementById("txt-json-config");
           ta.value = str;
-          copyText(str, "📋 JSON exportado y copiado", ta);
+          copyText(str, t("📋 JSON exportado y copiado", "📋 JSON exported & copied"), ta);
         });
 
         // Recarga en vivo si OBS o el navegador cambia únicamente el #hash (#cfg=...) sin recargar el documento
@@ -7619,10 +8174,10 @@
           try {
             const parsed = JSON.parse(document.getElementById("txt-json-config").value);
             config = deepMerge(createDefaultConfig(), parsed);
-            saveConfig(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
-            showToast("📥 Configuración JSON importada");
+            saveConfig(); applyLang(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
+            showToast(t("📥 Configuración JSON importada", "📥 JSON config imported"));
           } catch {
-            showToast("❌ JSON inválido");
+            showToast(t("❌ JSON inválido", "❌ Invalid JSON"));
           }
         });
         on("btn-download-json", "click", () => {
@@ -7640,16 +8195,16 @@
           r.onload = () => {
             try {
               config = deepMerge(createDefaultConfig(), JSON.parse(String(r.result)));
-              saveConfig(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
-              showToast("📥 Archivo JSON cargado");
-            } catch { showToast("❌ Archivo JSON inválido"); }
+              saveConfig(); applyLang(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
+              showToast(t("📥 Archivo JSON cargado", "📥 JSON file loaded"));
+            } catch { showToast(t("❌ Archivo JSON inválido", "❌ Invalid JSON file")); }
           };
           r.readAsText(f); e.target.value = "";
         });
         on("btn-factory-reset", "click", () => {
           config = createDefaultConfig();
-          saveConfig(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
-          showToast("↺ Configuración restablecida de fábrica");
+          saveConfig(); applyLang(); renderOverlay(); syncControlsFromConfig(); updateAudioBus(); connectBridge();
+          showToast(t("↺ Configuración restablecida de fábrica", "↺ Factory defaults restored"));
         });
       }
 
